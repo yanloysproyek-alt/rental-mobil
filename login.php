@@ -54,10 +54,10 @@ if (isset($_POST['login'])) {
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', Arial, sans-serif; }
         
-        /* BACKGROUND GIF MOBIL2 */
+        /* BACKGROUND GIF MOBIL2 DARI FOLDER UPLOADS */
         body {
             background-color: #000000;
-            background-image: linear-gradient(to right, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.65) 100%), url('assets/mobil2.gif');
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.65) 100%), url('uploads/mobil2.gif');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
