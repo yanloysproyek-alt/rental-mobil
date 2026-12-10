@@ -57,63 +57,146 @@ if (isset($_POST['tambah_mobil'])) {
 $ambil_mobil = mysqli_query($koneksi, "SELECT * FROM mobil");
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <title>Kelola Mobil</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Mobil - Giga Garage</title>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 20px; }
-        .box { max-width: 850px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        input { width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        th { background: #f8f9fa; color: #333; }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', Arial, sans-serif; }
+        body {
+            background-color: #09090b;
+            background-image: radial-gradient(circle at top right, rgba(250, 204, 21, 0.14), transparent 45%),
+                              radial-gradient(circle at bottom left, rgba(234, 179, 8, 0.1), transparent 45%);
+            padding: 25px 15px; margin: 0; color: #111827;
+        }
+        .box {
+            max-width: 980px; margin: 0 auto; background: #ffffff;
+            border-radius: 16px; overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
+            border-top: 6px solid #facc15;
+        }
+        .header-bar {
+            background: #09090b; padding: 20px 28px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 3px solid #facc15; flex-wrap: wrap; gap: 12px;
+        }
+        .brand-logo {
+            font-family: 'Racing Sans One', cursive, sans-serif;
+            font-size: 28px; color: #ffffff; letter-spacing: 1.5px; margin: 0;
+        }
+        .brand-logo span { background: #facc15; color: #09090b; padding: 2px 9px; border-radius: 5px; }
+        .sub-header { font-size: 12.5px; color: #9ca3af; margin-top: 3px; }
         
-        /* Desain Alert dan Tombol Hapus Baru */
-        .alert-sukses { background: #d4edda; color: #155724; padding: 12px; margin-bottom: 15px; font-weight: bold; border-radius: 4px; border: 1px solid #c3e6cb; }
-        .btn-hapus { color: #dc3545; text-decoration: none; font-weight: bold; border: 1px solid #dc3545; padding: 4px 8px; border-radius: 4px; background: white; font-size: 12px; }
-        .btn-hapus:hover { background: #dc3545; color: white; transition: 0.2s; }
+        .btn-back {
+            background: #1f2937; color: #facc15; padding: 9px 16px;
+            text-decoration: none; border-radius: 7px; font-weight: 800;
+            font-size: 12.5px; border: 1.5px solid #facc15; transition: 0.2s;
+        }
+        .btn-back:hover { background: #facc15; color: #09090b; }
+
+        .content-body { padding: 28px; }
+        .form-card {
+            background: #f9fafb; padding: 22px; margin-bottom: 26px;
+            border-radius: 12px; border: 2px solid #111827; border-top: 5px solid #facc15;
+        }
+        .form-card h3 { margin-top: 0; margin-bottom: 14px; color: #111827; font-size: 16px; font-weight: 800; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        input {
+            width: 100%; padding: 10px 12px; margin-bottom: 10px;
+            border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; background: #ffffff;
+        }
+        input:focus { outline: none; border-color: #eab308; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25); }
+        input[type="file"] { padding: 7px; background: #ffffff; }
+        
+        .btn-simpan {
+            padding: 13px; background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #ffffff; border: none; width: 100%; font-weight: 800;
+            cursor: pointer; border-radius: 7px; font-size: 14px; letter-spacing: 0.5px;
+            box-shadow: 0 5px 15px rgba(22, 163, 74, 0.35); transition: 0.2s;
+        }
+        .btn-simpan:hover { background: #15803d; transform: translateY(-1px); }
+
+        .section-title { color: #111827; border-left: 5px solid #facc15; padding-left: 12px; font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; border-radius: 8px; overflow: hidden; }
+        th, td { border: 1px solid #e5e7eb; padding: 11px 12px; text-align: left; vertical-align: middle; }
+        th { background: #111827; color: #facc15; font-weight: 800; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+        tr:nth-child(even) { background: #f9fafb; }
+        tr:hover { background: #fefce8; }
+        
+        .alert-sukses { background: #dcfce7; color: #166534; padding: 12px 15px; margin-bottom: 18px; font-weight: 800; border-radius: 8px; border: 1px solid #86efac; font-size: 13.5px; }
+        .plat-badge { background: #fef08a; color: #111827; padding: 3px 8px; border-radius: 4px; font-weight: 800; font-size: 12px; }
+        .status-badge { padding: 4px 9px; border-radius: 5px; font-weight: 800; font-size: 11.5px; display: inline-block; }
+        .st-ready { background: #dcfce7; color: #166534; }
+        .st-rent { background: #fef08a; color: #854d0e; }
+        
+        .btn-hapus {
+            color: #ffffff; text-decoration: none; font-weight: 800;
+            padding: 6px 11px; border-radius: 5px; background: #dc2626;
+            font-size: 12px; display: inline-block; transition: 0.2s;
+        }
+        .btn-hapus:hover { background: #b91c1c; }
+        @media (max-width: 650px) { .form-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 <div class="box">
-    <a href="admin.php" style="text-decoration: none; font-weight: bold; color: #007bff;"><- Kembali ke Dashboard</a>
-    <h2>Kelola Armada Mobil</h2>
-    
-    <?php echo $pesan; ?>
+    <div class="header-bar">
+        <div>
+            <h2 class="brand-logo">GIGA <span>GARAGE</span></h2>
+            <div class="sub-header">Manajemen Stok & Katalog Armada Mobil</div>
+        </div>
+        <a href="admin.php" class="btn-back">← Kembali ke Dashboard</a>
+    </div>
 
-    <form method="POST" action="" enctype="multipart/form-data" style="background:#f8f9fa; padding:15px; margin-bottom:20px; border-radius: 6px; border: 1px solid #eee;">
-        <h3 style="margin-top: 0; color: #333;">Tambah Mobil Baru</h3>
-        <input type="text" name="merk" placeholder="Merk Mobil (Contoh: Toyota Avanza)" required>
-        <input type="text" name="plat" placeholder="Plat Nomor (Contoh: AB 1234 CD)" required>
-        <input type="number" name="harga" placeholder="Harga Sewa / Hari (Rupiah)" required>
-        <input type="file" name="foto_mobil" accept="image/*" required>
-        <button type="submit" name="tambah_mobil" style="padding:10px; background:#007bff; color:white; border:none; width:100%; font-weight:bold; cursor:pointer; border-radius: 4px;">SIMPAN MOBIL</button>
-    </form>
+    <div class="content-body">
+        <?php echo $pesan; ?>
 
-    <h3>Daftar Armada Saat Ini</h3>
-    <table>
-        <tr>
-            <th>Foto</th>
-            <th>Merk</th>
-            <th>Plat Nomor</th>
-            <th>Harga Sewa</th>
-            <th>Status</th>
-            <th>Aksi Sistem</th>
-        </tr>
-        <?php while($m = mysqli_fetch_assoc($ambil_mobil)): ?>
-        <tr>
-            <td><img src="../assets/<?php echo $m['foto_mobil']; ?>" width="70" style="border-radius: 4px;"></td>
-            <td><b><?php echo htmlspecialchars($m['merk_mobil']); ?></b></td>
-            <td><code><?php echo $m['plat_nomor']; ?></code></td>
-            <td>Rp <?php echo number_format($m['harga_sewa'],0,',','.'); ?>/hari</td>
-            <td><em><?php echo $m['status_mobil']; ?></em></td>
-            <td>
-                <!-- TOMBOL AKSI BARU: Untuk menghapus kendaraan secara permanen -->
-                <a href="mobil-kelola.php?hapus_mobil=<?php echo $m['id_mobil']; ?>" class="btn-hapus" onclick="return confirm('Hapus mobil <?php echo $m['merk_mobil']; ?> dari katalog dan seluruh sistem?')">🗑️ Hapus Mobil</a>
-            </td>
-        </tr>
-        <?php endwhile; ?>
-    </table>
+        <form method="POST" action="" enctype="multipart/form-data" class="form-card">
+            <h3>➕ Tambah Mobil Baru ke Katalog</h3>
+            <div class="form-grid">
+                <input type="text" name="merk" placeholder="Merk Mobil (Contoh: Toyota Avanza)" required>
+                <input type="text" name="plat" placeholder="Plat Nomor (Contoh: AB 1234 CD)" required>
+                <input type="number" name="harga" placeholder="Harga Sewa / Hari (Rupiah)" required>
+                <input type="file" name="foto_mobil" accept="image/*" required>
+            </div>
+            <button type="submit" name="tambah_mobil" class="btn-simpan">SIMPAN MOBIL BARU</button>
+        </form>
+        <h3 class="section-title">🚘 Daftar Armada Saat Ini</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Foto</th>
+                    <th>Merk</th>
+                    <th>Plat Nomor</th>
+                    <th>Harga Sewa</th>
+                    <th>Status</th>
+                    <th>Aksi Sistem</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php while($m = mysqli_fetch_assoc($ambil_mobil)): ?>
+                <tr>
+                    <td><img src="../assets/<?php echo $m['foto_mobil']; ?>" width="75" style="border-radius: 6px; border: 1.5px solid #facc15;"></td>
+                    <td><b><?php echo htmlspecialchars($m['merk_mobil']); ?></b></td>
+                    <td><span class="plat-badge"><?php echo htmlspecialchars($m['plat_nomor']); ?></span></td>
+                    <td><b style="color:#16a34a;">Rp <?php echo number_format($m['harga_sewa'],0,',','.'); ?></b> <small>/ hari</small></td>
+                    <td>
+                        <?php $is_tersedia = ($m['status_mobil'] == 'Tersedia'); ?>
+                        <span class="status-badge <?php echo $is_tersedia ? 'st-ready' : 'st-rent'; ?>">
+                            <?php echo $m['status_mobil']; ?>
+                        </span>
+                    </td>
+                    <td>
+                        <a href="mobil-kelola.php?hapus_mobil=<?php echo $m['id_mobil']; ?>" class="btn-hapus" onclick="return confirm('Hapus mobil <?php echo $m['merk_mobil']; ?> dari katalog dan seluruh sistem?')">🗑️ Hapus Mobil</a>
+                    </td>
+                </tr>
+                <?php endwhile; ?>
+            </tbody>
+        </table>
+    </div>
 </div>
 </body>
 </html>

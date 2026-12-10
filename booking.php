@@ -59,93 +59,225 @@ $data_transaksi = mysqli_fetch_assoc($cek_transaksi);
 $id_booking_terakhir = $data_transaksi['id_booking'] ?? null;
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <title>Booking Mobil</title>
+    <meta charset="UTF-8">
+    <title>Giga Garage — Sewa Mobil</title>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 20px; margin: 0; }
-        .container { max-width: 1100px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        h2 { margin-top: 0; color: #333; font-size: 24px; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 20px; }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', Arial, sans-serif; }
+        body {
+            background-color: #09090b;
+            background-image: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.18), transparent 55%);
+            padding: 25px 15px;
+            margin: 0;
+            color: #ffffff;
+        }
+        .container {
+            max-width: 1160px;
+            margin: 0 auto;
+            background: #121215;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            border: 1px solid #27272a;
+        }
+        /* Garis Aksen Kuning-Hitam ala Garasi Otomotif */
+        .hazard-bar {
+            height: 8px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #facc15,
+                #facc15 15px,
+                #09090b 15px,
+                #09090b 30px
+            );
+        }
+        .inner-wrap { padding: 28px; }
         
-        .flex-box { display: flex; gap: 25px; }
-        .kolom-katalog { flex: 1.2; }
-        .kolom-form { flex: 1; background: #f8f9fa; padding: 20px; border-radius: 6px; border: 1px solid #e9ecef; height: fit-content; }
-        
-        .form-group { margin-bottom: 12px; }
-        label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px; color: #495057; }
-        input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; font-size: 13px; }
+        /* Header Bar */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #18181b;
+            padding: 18px 24px;
+            border-radius: 12px;
+            border-left: 6px solid #facc15;
+            margin-bottom: 26px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .brand-logo {
+            font-family: 'Racing Sans One', cursive, sans-serif;
+            font-size: 30px;
+            color: #ffffff;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+        .brand-logo span { color: #ffffff; }
+        .sub-header { font-size: 12.5px; color: #ffffff; margin-top: 2px; }
+
+        /* Semua Tombol Warna Hijau */
+        .btn-hijau-link {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #ffffff;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 800;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+            transition: 0.2s;
+        }
+        .btn-hijau-link:hover { background: #15803d; transform: translateY(-2px); }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #ffffff;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-top: 12px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+            transition: 0.2s;
+        }
+        button:hover { background: #15803d; transform: translateY(-2px); }
+
+        /* Tata Letak 2 Kolom */
+        .flex-box { display: flex; gap: 28px; align-items: flex-start; }
+        .kolom-katalog { flex: 1.3; }
+        .kolom-form {
+            flex: 1;
+            background: #18181b;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1.5px solid #27272a;
+            border-top: 5px solid #facc15;
+        }
+
+        /* Input & Label */
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 12.5px; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1.5px solid #3f3f46;
+            border-radius: 8px;
+            font-size: 13.5px;
+            background: #09090b;
+            color: #ffffff;
+            transition: 0.2s;
+        }
+        input::placeholder, textarea::placeholder { color: #d4d4d8; }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #facc15;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.2);
+        }
         textarea { resize: none; }
-        input[type="file"] { padding: 4px 0; background: none; border: none; }
-        
-        button { width: 100%; padding: 12px; background: #007bff; color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 4px; font-size: 15px; margin-top: 10px; box-shadow: 0 3px 6px rgba(0,123,255,0.15); transition: 0.2s; }
-        button:hover { background: #0056b3; }
-        
-        /* CSS BARU UNTUK TOMBOL NAVIGASI DI ATAS */
-        .logout-btn { background: #dc3545; color: white; padding: 6px 12px; text-decoration: none; float: right; border-radius: 4px; font-size: 12px; font-weight: bold; margin-left: 10px; }
-        .status-btn { background: #ffc107; color: #212529; padding: 6px 12px; text-decoration: none; float: right; border-radius: 4px; font-size: 12px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.08); transition: 0.2s; }
-        .status-btn:hover { background: #e0a800; }
-        
-        .grid-mobil { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; margin-top: 12px; }
-        .card-mobil { background: white; border-radius: 6px; overflow: hidden; border: 1px solid #dee2e6; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
-        .card-mobil img { width: 100%; height: 110px; object-fit: cover; background: #eaedf1; }
-        
-        .card-body-katalog { padding: 10px; background: #fff; border-top: 1px solid #eee; text-align: left; }
-        .card-info-nama { font-size: 13px; font-weight: bold; color: #333; margin-bottom: 3px; }
-        .card-info-plat { font-size: 11px; color: #666; background: #e9ecef; padding: 2px 5px; border-radius: 3px; display: inline-block; margin-bottom: 5px; font-weight: bold; }
-        .card-info-harga { font-size: 12px; font-weight: bold; color: #28a745; }
-        
-        .alert { padding: 10px; border-radius: 4px; margin-bottom: 15px; font-weight: bold; background: #f8d7da; color: #721c24; font-size: 13px; }
+        input[type="file"] { padding: 6px 0; background: none; border: none; color: #ffffff; }
+
+        /* Kartu Katalog Armada */
+        .grid-mobil { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 14px; }
+        .card-mobil {
+            background: #18181b;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1.5px solid #27272a;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .card-mobil:hover {
+            border-color: #facc15;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(250, 204, 21, 0.2);
+        }
+        .card-mobil img { width: 100%; height: 125px; object-fit: cover; display: block; }
+        .card-body-katalog { padding: 12px; }
+        .card-info-nama { font-size: 14.5px; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+        .card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid #27272a; }
+        .card-info-plat { font-size: 11px; color: #ffffff; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.4); padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+        .card-info-harga { font-size: 13px; font-weight: 800; color: #ffffff; }
+
+        .alert { padding: 12px; border-radius: 8px; margin-bottom: 18px; font-weight: bold; background: #7f1d1d; color: #ffffff; font-size: 13px; border: 1px solid #ef4444; }
+        @media (max-width: 850px) { .flex-box { flex-direction: column; } }
     </style>
 </head>
 <body>
 <div class="container">
-    <a href="logout.php" class="logout-btn">Logout</a>
-    
-    <!-- TOMBOL BARU: Akan muncul otomatis jika pelanggan sudah pernah mengirim booking sebelumnya -->
-    <?php if ($id_booking_terakhir): ?>
-        <a href="status.php?id=<?php echo $id_booking_terakhir; ?>" class="status-btn">⏳ Cek Status Booking</a>
-    <?php endif; ?>
-    
-    <h2>Formulir Sewa Mobil</h2>
-    <?php echo $pesan; ?>
-    
-    <form method="POST" action="" enctype="multipart/form-data">
-        <div class="flex-box">
-            
-            <div class="kolom-katalog">
-                <div class="form-group">
-                    <label>Pilih Mobil</label>
-                    <select name="id_mobil" required>
-                        <option value="">-- Pilih Mobil --</option>
-                        <?php while($row = mysqli_fetch_assoc($daftar_mobil)): ?>
-                            <option value="<?php echo $row['id_mobil']; ?>"><?php echo $row['merk_mobil']; ?> - Rp <?php echo number_format($row['harga_sewa'],0,',','.'); ?>/hari</option>
-                        <?php endwhile; ?>
-                    </select>
-                </div>
+    <div class="hazard-bar"></div>
+    <div class="inner-wrap">
+        
+        <div class="top-header">
+            <div>
+                <h2 class="brand-logo">GIGA <span>GARAGE</span></h2>
+                <div class="sub-header">Halo, <strong style="color:#facc15;"><?php echo htmlspecialchars($_SESSION['nama'] ?? 'Pelanggan'); ?></strong> — Pilih armada terbaik untuk perjalanan Anda</div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <?php if ($id_booking_terakhir): ?>
+                    <a href="status.php?id=<?php echo $id_booking_terakhir; ?>" class="btn-hijau-link">⏳ Cek Status Booking</a>
+                <?php endif; ?>
+                <a href="logout.php" class="btn-hijau-link">Logout</a>
+            </div>
+        </div>
 
-                <label style="margin-top: 20px; display: block; font-weight: bold;">Katalog Foto Mobil Tersedia:</label>
-                <div class="grid-mobil">
-                    <?php 
-                    if (mysqli_num_rows($daftar_mobil) > 0) {
-                        mysqli_data_seek($daftar_mobil, 0); 
-                        while($img = mysqli_fetch_assoc($daftar_mobil)): 
-                    ?>
-                        <div class="card-mobil">
-                            <img src="assets/<?php echo $img['foto_mobil']; ?>" alt="Mobil">
-                            
-                            <div class="card-body-katalog">
-                                <div class="card-info-nama"><?php echo htmlspecialchars($img['merk_mobil']); ?></div>
-                                <div class="card-info-plat"><?php echo htmlspecialchars($img['plat_nomor']); ?></div>
-                                <div class="card-info-harga">Rp <?php echo number_format($img['harga_sewa'], 0, ',', '.'); ?> / hari</div>
-                            </div>
-                            
+        <?php echo $pesan; ?>
+
+        <form method="POST" action="" enctype="multipart/form-data">
+            <div class="flex-box">
+                
+                <div class="kolom-katalog">
+                    <div style="background: #18181b; padding: 18px; border-radius: 12px; border: 1.5px solid #27272a; margin-bottom: 20px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Pilih Armada Mobil</label>
+                            <select name="id_mobil" id="select_mobil" required>
+                                <option value="">-- Klik atau Pilih Mobil di Bawah --</option>
+                                <?php while($row = mysqli_fetch_assoc($daftar_mobil)): ?>
+                                    <option value="<?php echo $row['id_mobil']; ?>"><?php echo $row['merk_mobil']; ?> - Rp <?php echo number_format($row['harga_sewa'],0,',','.'); ?> / hari</option>
+                                <?php endwhile; ?>
+                            </select>
                         </div>
-                    <?php 
-                        endwhile; 
-                    } 
+                    </div>
 
-                    ?>
-                </div>
+                    <label>Katalog Armada Tersedia (Klik Kartu untuk Memilih)</label>
+<div class="grid-mobil">
+<?php 
+if (mysqli_num_rows($daftar_mobil) > 0) {
+    mysqli_data_seek($daftar_mobil, 0); 
+    while($img = mysqli_fetch_assoc($daftar_mobil)): 
+?>
+    <div class="card-mobil"
+        onclick="
+            document.getElementById('select_mobil').value='<?php echo $img['id_mobil']; ?>';
+            bukaModalMobil(
+                '<?php echo htmlspecialchars($img['merk_mobil']); ?>',
+                '<?php echo $img['foto_mobil']; ?>',
+                '<?php echo htmlspecialchars($img['plat_nomor']); ?>',
+                <?php echo $img['harga_sewa']; ?>
+            );
+        "
+    >
+        <img src="assets/<?php echo $img['foto_mobil']; ?>" alt="Mobil">
+        <div class="card-body-katalog">
+            <div class="card-info-nama"><?php echo htmlspecialchars($img['merk_mobil']); ?></div>
+            <div class="card-meta">
+                <span class="card-info-plat"><?php echo htmlspecialchars($img['plat_nomor']); ?></span>
+                <span class="card-info-harga">Rp <?php echo number_format($img['harga_sewa'], 0, ',', '.'); ?>/hr</span>
+            </div>
+        </div>
+    </div>
+<?php 
+    endwhile; 
+} 
+?>
+           </div>
             </div>
 
             <div class="kolom-form">
@@ -173,5 +305,59 @@ $id_booking_terakhir = $data_transaksi['id_booking'] ?? null;
         </div>
     </form>
 </div>
+<div id="modalMobil" style="
+    display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.65); backdrop-filter:blur(2px);
+    justify-content:center; align-items:center; z-index:9999;
+">
+    <div style="
+        background:#18181b; padding:18px; border-radius:14px;
+        width:85%; max-width:300px;   /* <<< DIKECILKAN */
+        border:1px solid #27272a;
+        box-shadow:0 10px 30px rgba(0,0,0,0.6);
+        animation:fadeIn 0.25s ease;
+    ">
+        <h3 id="modalNama" style="margin-top:0; color:#facc15; font-size:18px; text-align:center;"></h3>
+
+        <img id="modalFoto" src="" style="
+            width:100%; height:150px; object-fit:cover;
+            border-radius:8px; margin-bottom:12px;
+        ">
+
+        <p style="margin:6px 0; font-size:13px;">
+            <strong>Plat Nomor:</strong> <span id="modalPlat"></span>
+        </p>
+        <p style="margin:6px 0; font-size:13px;">
+            <strong>Harga Sewa:</strong> <span id="modalHarga"></span>
+        </p>
+
+        <button onclick="tutupModal()" style="
+            margin-top:15px; width:100%; padding:10px;
+            background:#22c55e; border:none; border-radius:8px;
+            font-weight:bold; cursor:pointer; font-size:14px;
+        ">Tutup</button>
+    </div>
+</div>
+
+<style>
+@keyframes fadeIn {
+    from { opacity:0; transform:scale(0.9); }
+    to { opacity:1; transform:scale(1); }
+}
+</style>
+<script>
+function bukaModalMobil(nama, foto, plat, harga) {
+    document.getElementById('modalNama').innerText = nama;
+    document.getElementById('modalFoto').src = 'assets/' + foto;
+    document.getElementById('modalPlat').innerText = plat;
+    document.getElementById('modalHarga').innerText = 'Rp ' + harga.toLocaleString() + ' / hari';
+
+    document.getElementById('modalMobil').style.display = 'flex';
+}
+
+function tutupModal() {
+    document.getElementById('modalMobil').style.display = 'none';
+}
+</script>
 </body>
 </html>
